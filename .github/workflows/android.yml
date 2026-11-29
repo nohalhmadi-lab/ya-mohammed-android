@@ -1,0 +1,36 @@
+
+name: Build Ya Mohammed APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract Android project
+        run: |
+          unzip -q ya-mohammed-android-source.zip -d source
+
+      - name: Build APK
+        working-directory: source/amer-android
+        run: |
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ya-mohammed-apk
+          path: source/amer-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
